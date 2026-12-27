@@ -1,0 +1,91 @@
+esphome:
+  name: balboa-spa
+  friendly_name: "Управление Бассейном"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Подключение к вашему домашнему Wi-Fi
+
+wifi:
+  ssid: "Polly_5g"
+  password: "89112477009"
+  # Если домашний Wi-Fi пропадет, плата создаст свою точку доступа
+  ap:
+    ssid: "Balboa-Spa-Reserve"
+    password: "12345678"
+
+# Встроенный веб-интерфейс прямо на плате (доступен по IP-адресу в браузере)
+web_server:
+  port: 80
+  version: 3
+
+logger:
+  baud_rate: 0
+
+ota:
+  - platform: esphome
+
+# Подключаем проверенную библиотеку протокола Balboa
+external_components:
+  - source: github://brianfeucht/esphome-balboa-spa
+    components: [ balboa_spa ]
+
+# Настройка порта связи с конвертером XY-017 (RS-485)
+uart:
+  id: spa_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 9600
+
+balboa_spa:
+  id: spa
+  uart_id: spa_uart
+
+# Элементы управления на веб-странице телефона
+climate:
+  - platform: balboa_spa
+    balboa_spa_id: spa
+    name: "Нагрев воды"
+
+switch:
+  - platform: balboa_spa
+    balboa_spa_id: spa
+    jet1:
+      name: "Насос 1 (Гидромассаж)"
+    jet2:
+      name: "Насос 2"
+    blower:
+      name: "Аэрокомпрессор"
+    light:
+      name: "Подсветка"
+
+# Вход от SMS-реле (замыкание GPIO4 на GND)
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO4
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    name: "Команда от SMS-реле"
+    filters:
+      - delayed_on: 500ms
+      - delayed_off: 500ms
+    # Действие при отправке СМС «ВКЛ» (реле замкнуло контакт)
+    on_press:
+      then:
+        - climate.control:
+            id: "Нагрев воды"
+            mode: HEAT
+            target_temperature: 40.0
+    # Действие при отправке СМС «ВЫКЛ» (реле разомкнуло контакт)
+    on_release:
+      then:
+        - climate.control:
+            id: "Нагрев воды"
+            mode: OFF
+            target_temperature: 15.0
