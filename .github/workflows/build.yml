@@ -3,11 +3,12 @@ on: [workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/esphome/esphome:latest
     steps:
       - uses: actions/checkout@v4
-      - uses: esphome/build-action@v2
-        with:
-          yaml_file: esp32.yaml
+      - name: Compile firmware
+        run: esphome compile esp32.yaml
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
