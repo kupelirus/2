@@ -52,6 +52,10 @@ climate:
     balboa_spa_id: spa
     id: water_heater
     name: "Нагрев воды"
+    visual:
+      min_temperature: 10
+      max_temperature: 40
+      temperature_step: 0.5
 
 switch:
   - platform: balboa_spa
@@ -59,7 +63,7 @@ switch:
     jet1:
       name: "Насос 1 (Гидромассаж)"
     jet2:
-      name: "Насос 2"
+      name: "Насос 2 (Гидромассаж)"
     blower:
       name: "Аэрокомпрессор"
     light:
