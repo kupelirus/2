@@ -79,8 +79,8 @@ binary_sensor:
     on_press:
       then:
         - climate.control:
-            id: "Нагрев воды"
-            mode: HEAT
+            id: "water_heater"
+            mode: "HEAT"
             target_temperature: 40.0
     # Действие при отправке СМС «ВЫКЛ» (реле разомкнуло контакт)
     on_release:
