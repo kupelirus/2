@@ -44,10 +44,10 @@ balboa_spa:
   id: spa
   uart_id: spa_uart
 
-# Элементы управления на веб-странице телефона
 climate:
   - platform: balboa_spa
     balboa_spa_id: spa
+    id: water_heater
     name: "Нагрев воды"
 
 switch:
@@ -86,6 +86,6 @@ binary_sensor:
     on_release:
       then:
         - climate.control:
-            id: "Нагрев воды"
-            mode: OFF
+            id: "water_heater"
+            mode: "OFF"
             target_temperature: 15.0
